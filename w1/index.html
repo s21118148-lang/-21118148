@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>個人數位名片</title>
+    <!-- FontAwesome 圖示庫 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- QR Code 生成庫 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0f172a, #1e1b4b, #311042);
+            --card-bg: rgba(255, 255, 255, 0.07);
+            --card-border: rgba(255, 255, 255, 0.15);
+            --text-primary: #ffffff;
+            --text-secondary: #94a3b8;
+            --accent-color: #6366f1;
+            --accent-hover: #4f46e5;
+            --btn-bg: rgba(255, 255, 255, 0.1);
+            --btn-hover: rgba(255, 255, 255, 0.2);
+            --modal-bg: #1e293b;
+            --input-bg: rgba(255, 255, 255, 0.05);
+        }
+
+        [data-theme="light"] {
+            --bg-gradient: linear-gradient(135deg, #e0e7ff, #fae8ff, #f3e8ff);
+            --card-bg: rgba(255, 255, 255, 0.65);
+            --card-border: rgba(255, 255, 255, 0.8);
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --accent-color: #4f46e5;
+            --accent-hover: #4338ca;
+            --btn-bg: rgba(255, 255, 255, 0.8);
+            --btn-hover: rgba(255, 255, 255, 1);
+            --modal-bg: #ffffff;
+            --input-bg: rgba(0, 0, 0, 0.05);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            transition: background 0.3s, color 0.3s, border-color 0.3s;
+        }
+
+        body {
+            min-height: 100vh;
+            background: var(--bg-gradient);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: var(--text-primary);
+        }
+
+        /* 主名片容器 */
+        .card-container {
+            width: 100%;
+            max-width: 420px;
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 32px 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        /* 工具列按鈕 */
+        .top-tools {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            display: flex;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            background: var(--btn-bg);
+            border: 1px solid var(--card-border);
+            color: var(--text-primary);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+
+        .icon-btn:hover {
+            background: var(--btn-hover);
+            transform: translateY(-2px);
+        }
+
+        /* 個人大頭貼 */
+        .avatar-wrapper {
+            position: relative;
+            width: 110px;
+            height: 110px;
+            margin: 12px auto 20px;
+        }
+
+        .avatar {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--accent-color);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.15);
+        }
+
+        /* 個人基本資訊 */
+        .name {
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .title {
+            font-size: 0.95rem;
+            color: var(--accent-color);
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .bio {
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            margin-bottom: 24px;
+        }
+
+        /* 快捷通訊清單 */
+        .contact-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            background: var(--btn-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+        }
+
+        .contact-item:hover {
+            background: var(--btn-hover);
+            transform: translateX(4px);
+        }
+
+        .contact-item i {
+            width: 24px;
+            color: var(--accent-color);
+            font-size: 1.1rem;
+            margin-right: 12px;
+        }
+
+        /* 社群網路圖示 */
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .social-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: var(--btn-bg);
+            border: 1px solid var(--card-border);
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            font-size: 1.2rem;
+            transition: all 0.2s ease;
+        }
+
+        .social-icon:hover {
+            background: var(--accent-color);
+            color: #ffffff;
+            transform: translateY(-3px);
+        }
+
+        /* 主要操作按鈕 */
+        .action-btns {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn-primary, .btn-secondary {
+            flex: 1;
+            padding: 12px;
+            border-radius: 12px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary {
+            background: var(--accent-color);
+            color: #ffffff;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: var(--btn-bg);
+            border: 1px solid var(--card-border);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--btn-hover);
+            transform: translateY(-2px);
+        }
+
+        /* 彈窗 (Modal) */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--modal-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 24px;
+            width: 100%;
+            max-width: 400px;
+            max-height: 85vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+
+        #qrcode-container {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+            padding: 16px;
+            background: #ffffff;
+            border-radius: 12px;
+        }
+
+        /* 編輯表單 */
+        .form-group {
+            margin-bottom: 14px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid var(--card-border);
+            background: var(--input-bg);
+            color: var(--text-primary);
+            font-size: 0.9rem;
+        }
+
+        /* Toast 提示 */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--accent-color);
+            color: #ffffff;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease;
+            z-index: 200;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 數位名片 -->
+    <div class="card-container">
+        <!-- 右上角工具區域 -->
+        <div class="top-tools">
+            <button class="icon-btn" id="edit-btn" title="編輯資訊"><i class="fa-solid fa-pen"></i></button>
+            <button class="icon-btn" id="theme-btn" title="切換主題"><i class="fa-solid fa-moon"></i></button>
+        </div>
+
+        <!-- 個人資訊 -->
+        <div class="avatar-wrapper">
+            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&auto=format&fit=crop&q=80" alt="Avatar" class="avatar" id="disp-avatar">
+        </div>
+        <h1 class="name" id="disp-name">陳小明</h1>
+        <div class="title" id="disp-title">資深前端工程師 / 產品設計師</div>
+        <p class="bio" id="disp-bio">熱衷於打造優雅且實用的數位產品。專長於 React、UI/UX 設計與跨平台開發。</p>
+
+        <!-- 聯絡方式 -->
+        <div class="contact-list">
+            <a href="tel:0912345678" class="contact-item" id="disp-phone-link">
+                <i class="fa-solid fa-phone"></i>
+                <span id="disp-phone">0912-345-678</span>
+            </a>
+            <a href="mailto:alex.chen@example.com" class="contact-item" id="disp-email-link">
+                <i class="fa-solid fa-envelope"></i>
+                <span id="disp-email">alex.chen@example.com</span>
+            </a>
+            <div class="contact-item">
+                <i class="fa-solid fa-location-dot"></i>
+                <span id="disp-location">台灣台北市</span>
+            </div>
+        </div>
+
+        <!-- 社群連結 -->
+        <div class="social-links">
+            <a href="#" class="social-icon" id="disp-github" target="_blank" title="GitHub"><i class="fa-brands fa-github"></i></a>
+            <a href="#" class="social-icon" id="disp-linkedin" target="_blank" title="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+            <a href="#" class="social-icon" id="disp-instagram" target="_blank" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
+            <a href="#" class="social-icon" id="disp-website" target="_blank" title="個人網站"><i class="fa-solid fa-globe"></i></a>
+        </div>
+
+        <!-- 底部按鈕 -->
+        <div class="action-btns">
+            <button class="btn-primary" id="vcard-btn"><i class="fa-solid fa-user-plus"></i> 儲存通訊錄</button>
+            <button class="btn-secondary" id="qr-btn"><i class="fa-solid fa-qrcode"></i> QR Code</button>
+            <button class="btn-secondary" id="share-btn"><i class="fa-solid fa-share-nodes"></i></button>
+        </div>
+    </div>
+
+    <!-- QR Code 彈窗 -->
+    <div class="modal" id="qr-modal">
+        <div class="modal-content" style="text-align: center;">
+            <button class="modal-close" id="qr-close"><i class="fa-solid fa-xmark"></i></button>
+            <h3 style="margin-bottom: 8px;">掃描 QR Code</h3>
+            <p style="font-size: 0.85rem; color: var(--text-secondary);">掃描下方條碼即可開啟此數位名片</p>
+            <div id="qrcode-container"></div>
+        </div>
+    </div>
+
+    <!-- 編輯資料彈窗 -->
+    <div class="modal" id="edit-modal">
+        <div class="modal-content">
+            <button class="modal-close" id="edit-close"><i class="fa-solid fa-xmark"></i></button>
+            <h3 style="margin-bottom: 16px;">編輯名片資料</h3>
+            <form id="edit-form">
+                <div class="form-group">
+                    <label>姓名</label>
+                    <input type="text" id="input-name" required>
+                </div>
+                <div class="form-group">
+                    <label>職稱</label>
+                    <input type="text" id="input-title">
+                </div>
+                <div class="form-group">
+                    <label>個人簡介</label>
+                    <textarea id="input-bio" rows="2"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>電話</label>
+                    <input type="text" id="input-phone">
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="input-email">
+                </div>
+                <div class="form-group">
+                    <label>地區</label>
+                    <input type="text" id="input-location">
+                </div>
+                <div class="form-group">
+                    <label>大頭貼圖片網址</label>
+                    <input type="url" id="input-avatar">
+                </div>
+                <button type="submit" class="btn-primary" style="width: 100%; margin-top: 10px;">儲存變更</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast 訊息提示 -->
+    <div class="toast" id="toast">連結已成功複製！</div>
+
+    <!-- JavaScript 邏輯 -->
+    <script>
+        // 資料狀態管理
+        let profile = {
+            name: "陳小明",
+            title: "資深前端工程師 / 產品設計師",
+            bio: "熱衷於打造優雅且實用的數位產品。專長於 React、UI/UX 設計與跨平台開發。",
+            phone: "0912-345-678",
+            email: "alex.chen@example.com",
+            location: "台灣台北市",
+            avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&auto=format&fit=crop&q=80",
+            github: "https://github.com",
+            linkedin: "https://linkedin.com",
+            instagram: "https://instagram.com",
+            website: "https://example.com"
+        };
+
+        // DOM 元素選取
+        const themeBtn = document.getElementById('theme-btn');
+        const qrBtn = document.getElementById('qr-btn');
+        const qrModal = document.getElementById('qr-modal');
+        const qrClose = document.getElementById('qr-close');
+        const editBtn = document.getElementById('edit-btn');
+        const editModal = document.getElementById('edit-modal');
+        const editClose = document.getElementById('edit-close');
+        const editForm = document.getElementById('edit-form');
+        const vcardBtn = document.getElementById('vcard-btn');
+        const shareBtn = document.getElementById('share-btn');
+        const toast = document.getElementById('toast');
+
+        // 初始化畫面
+        function renderProfile() {
+            document.getElementById('disp-name').textContent = profile.name;
+            document.getElementById('disp-title').textContent = profile.title;
+            document.getElementById('disp-bio').textContent = profile.bio;
+            document.getElementById('disp-phone').textContent = profile.phone;
+            document.getElementById('disp-phone-link').href = `tel:${profile.phone.replace(/[^0-9+]/g, '')}`;
+            document.getElementById('disp-email').textContent = profile.email;
+            document.getElementById('disp-email-link').href = `mailto:${profile.email}`;
+            document.getElementById('disp-location').textContent = profile.location;
+            document.getElementById('disp-avatar').src = profile.avatar;
+            document.getElementById('disp-github').href = profile.github;
+            document.getElementById('disp-linkedin').href = profile.linkedin;
+            document.getElementById('disp-instagram').href = profile.instagram;
+            document.getElementById('disp-website').href = profile.website;
+        }
+
+        // 深色 / 淺色模式切換
+        themeBtn.addEventListener('click', () => {
+            const isLight = document.body.getAttribute('data-theme') === 'light';
+            if (isLight) {
+                document.body.removeAttribute('data-theme');
+                themeBtn.innerHTML = '<i class="fa-solid fa-moon"></i>';
+            } else {
+                document.body.setAttribute('data-theme', 'light');
+                themeBtn.innerHTML = '<i class="fa-solid fa-sun"></i>';
+            }
+        });
+
+        // QR Code 彈窗與生成
+        let qrcodeObj = null;
+        qrBtn.addEventListener('click', () => {
+            qrModal.classList.add('active');
+            const container = document.getElementById('qrcode-container');
+            container.innerHTML = "";
+            qrcodeObj = new QRCode(container, {
+                text: window.location.href,
+                width: 180,
+                height: 180,
+                colorDark: "#0f172a",
+                colorLight: "#ffffff"
+            });
+        });
+        qrClose.addEventListener('click', () => qrModal.classList.remove('active'));
+
+        // 編輯彈窗與表單處理
+        editBtn.addEventListener('click', () => {
+            document.getElementById('input-name').value = profile.name;
+            document.getElementById('input-title').value = profile.title;
+            document.getElementById('input-bio').value = profile.bio;
+            document.getElementById('input-phone').value = profile.phone;
+            document.getElementById('input-email').value = profile.email;
+            document.getElementById('input-location').value = profile.location;
+            document.getElementById('input-avatar').value = profile.avatar;
+            editModal.classList.add('active');
+        });
+        editClose.addEventListener('click', () => editModal.classList.remove('active'));
+
+        editForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            profile.name = document.getElementById('input-name').value;
+            profile.title = document.getElementById('input-title').value;
+            profile.bio = document.getElementById('input-bio').value;
+            profile.phone = document.getElementById('input-phone').value;
+            profile.email = document.getElementById('input-email').value;
+            profile.location = document.getElementById('input-location').value;
+            profile.avatar = document.getElementById('input-avatar').value;
+            
+            renderProfile();
+            editModal.classList.remove('active');
+            showToast("個人資料已更新！");
+        });
+
+        // 下載 vCard 檔案 (.vcf)
+        vcardBtn.addEventListener('click', () => {
+            const vcardData = 
+`BEGIN:VCARD
+VERSION:3.0
+FN:${profile.name}
+TITLE:${profile.title}
+TEL;TYPE=CELL:${profile.phone}
+EMAIL:${profile.email}
+ADR;TYPE=WORK:;;${profile.location};;;;
+NOTE:${profile.bio}
+END:VCARD`;
+
+            const blob = new Blob([vcardData], { type: 'text/vcard;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', `${profile.name}_名片.vcf`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        });
+
+        // 一鍵分享 / 複製網址
+        shareBtn.addEventListener('click', async () => {
+            if (navigator.share) {
+                try {
+                    await navigator.share({
+                        title: profile.name,
+                        text: `${profile.name} - ${profile.title}`,
+                        url: window.location.href
+                    });
+                } catch (err) {
+                    console.log('取消分享');
+                }
+            } else {
+                navigator.clipboard.writeText(window.location.href);
+                showToast("名片連結已複製到剪貼簿！");
+            }
+        });
+
+        // 顯示 Toast 提示
+        function showToast(msg) {
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2500);
+        }
+
+        // 初始化執行
+        renderProfile();
+    </script>
+</body>
+</html>
