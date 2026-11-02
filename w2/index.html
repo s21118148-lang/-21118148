@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>今天吃什麼？隨機抽籤機</title>
+  
+  <style>
+    /* 全局樣式設定：可愛鮮豔黃橘配色 */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "PingFang TC", "Microsoft JhengHei", "Heiti TC", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #ffe17d 0%, #ffae42 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    /* 卡片主體 */
+    .card {
+      background-color: #ffffff;
+      width: 100%;
+      max-width: 420px;
+      border-radius: 30px;
+      padding: 35px 25px;
+      box-shadow: 0 15px 35px rgba(230, 120, 20, 0.25);
+      text-align: center;
+      border: 5px solid #ffcc00;
+      position: relative;
+      transition: all 0.3s ease;
+    }
+
+    /* 大標題樣式 */
+    .title {
+      font-size: 2.2rem;
+      color: #d9531e;
+      margin-bottom: 25px;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      text-shadow: 1px 1px 0px #ffe5b4;
+    }
+
+    /* 彈跳動畫類別 (Bounce Effect) */
+    .bounce-animation {
+      animation: bounce 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    @keyframes bounce {
+      0% {
+        transform: scale(0.3);
+        opacity: 0;
+      }
+      50% {
+        transform: scale(1.15);
+      }
+      70% {
+        transform: scale(0.95);
+      }
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    /* 圖片容器 */
+    .image-container {
+      width: 100%;
+      height: 220px;
+      margin-bottom: 25px;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+      border: 3px solid #ffae42;
+    }
+
+    .image-container img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* 隱藏元素用類別 */
+    .hidden {
+      display: none !important;
+    }
+
+    /* 抽籤大按鈕 */
+    .draw-btn {
+      background: linear-gradient(180deg, #ff9d00 0%, #e65c00 100%);
+      color: #ffffff;
+      font-size: 1.4rem;
+      font-weight: bold;
+      padding: 16px 36px;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 6px 0px #b34700, 0 10px 15px rgba(0, 0, 0, 0.15);
+      transition: all 0.15s ease;
+      width: 100%;
+      outline: none;
+    }
+
+    .draw-btn:hover {
+      background: linear-gradient(180deg, #ffa81a 0%, #ff6600 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 0px #b34700, 0 12px 18px rgba(0, 0, 0, 0.2);
+    }
+
+    .draw-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0px #b34700, 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .draw-btn:disabled {
+      background: #ccc;
+      box-shadow: 0 4px 0px #999;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* 地圖按鈕容器與按鈕 */
+    .map-container {
+      margin-top: 20px;
+    }
+
+    .map-btn {
+      display: inline-block;
+      width: 100%;
+      background-color: #28a745;
+      color: #ffffff;
+      font-size: 1.1rem;
+      font-weight: bold;
+      padding: 14px 20px;
+      border-radius: 50px;
+      text-decoration: none;
+      box-shadow: 0 5px 0px #1e7e34, 0 8px 12px rgba(0,0,0,0.15);
+      transition: all 0.15s ease;
+    }
+
+    .map-btn:hover {
+      background-color: #218838;
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0px #1e7e34, 0 10px 15px rgba(0,0,0,0.2);
+    }
+
+    .map-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0px #1e7e34;
+    }
+  </style>
+
+  <script>
+    // 確保 HTML DOM 載入完全後才執行 JS 邏輯
+    document.addEventListener('DOMContentLoaded', () => {
+
+      // 1. 菜單資料庫 (包含名稱、高品質圖片網址與地圖搜尋關鍵字)
+      const foodList = [
+        {
+          name: "🍛 咖哩飯",
+          image: "https://images.unsplash.com/photo-1626777552726-4a6b54c97e46?auto=format&fit=crop&w=800&q=80",
+          query: "咖哩飯"
+        },
+        {
+          name: "🍱 自助餐",
+          image: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80",
+          query: "自助餐"
+        },
+        {
+          name: "🍢 滷味",
+          image: "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=800&q=80",
+          query: "滷味"
+        },
+        {
+          name: "🍲 燴飯",
+          image: "https://images.unsplash.com/photo-1541832676-9b763b0239ab?auto=format&fit=crop&w=800&q=80",
+          query: "燴飯"
+        },
+        {
+          name: "☕ 咖啡廳食物",
+          image: "https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=800&q=80",
+          query: "咖啡廳"
+        }
+      ];
+
+      // 2. 取得頁面 DOM 元素
+      const titleElement = document.getElementById('title');
+      const drawBtn = document.getElementById('draw-btn');
+      const imageContainer = document.getElementById('image-container');
+      const foodImage = document.getElementById('food-image');
+      const mapContainer = document.getElementById('map-container');
+      const mapBtn = document.getElementById('map-btn');
+
+      // 3. 綁定按鈕點擊事件
+      drawBtn.addEventListener('click', () => {
+        // 抽籤期間停用按鈕，避免重複點擊
+        drawBtn.disabled = true;
+
+        // 隱藏先前的結果圖片與地圖按鈕
+        imageContainer.classList.add('hidden');
+        mapContainer.classList.add('hidden');
+
+        let counter = 0;
+        const totalRolls = 20; // 快速滾動切換次數
+        const speed = 70;      // 切換速度(毫秒)
+
+        // 隨機動態滾動效果
+        const interval = setInterval(() => {
+          const randomIndex = Math.floor(Math.random() * foodList.length);
+          titleElement.textContent = foodList[randomIndex].name;
+          counter++;
+
+          // 滾動結束，決定最終抽取項目
+          if (counter >= totalRolls) {
+            clearInterval(interval);
+            
+            // 隨機選出最終美食
+            const finalChoice = foodList[Math.floor(Math.random() * foodList.length)];
+            
+            // 設定標題內容與彈跳動畫效果
+            titleElement.textContent = finalChoice.name;
+            titleElement.classList.remove('bounce-animation');
+            void titleElement.offsetWidth; // 強制重繪 (Reflow) 以重置 CSS 動畫
+            titleElement.classList.add('bounce-animation');
+
+            // 替換美食照片並顯示
+            foodImage.src = finalChoice.image;
+            imageContainer.classList.remove('hidden');
+
+            // 設定 Google Map 搜尋連結並顯示按鈕
+            const googleMapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(finalChoice.query)}`;
+            mapBtn.href = googleMapUrl;
+            mapContainer.classList.remove('hidden');
+
+            // 啟用按鈕並更換顯示文字
+            drawBtn.disabled = false;
+            drawBtn.textContent = "不滿意？再抽一次 🔄";
+          }
+        }, speed);
+      });
+
+    });
+  </script>
+</head>
+<body>
+
+  <div class="card">
+    <!-- 大標題區塊 -->
+    <h1 id="title" class="title">今天吃什麼？</h1>
+
+    <!-- 圖片顯示區塊 -->
+    <div id="image-container" class="image-container hidden">
+      <img id="food-image" src="" alt="美食圖片">
+    </div>
+
+    <!-- 主要抽籤按鈕 -->
+    <button id="draw-btn" class="draw-btn">點我抽籤 🎲</button>
+
+    <!-- Google Map 按鈕區塊 -->
+    <div id="map-container" class="map-container hidden">
+      <a id="map-btn" class="map-btn" href="#" target="_blank" rel="noopener noreferrer">
+        📍 馬上出發 (Google Maps)
+      </a>
+    </div>
+  </div>
+
+</body>
+</html>
