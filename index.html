@@ -6,7 +6,7 @@
   <title>網頁程式作品集 | 關卡選擇入口</title>
   <style>
     /* --------------------------------------------------
-       1. 全局樣式設定與變數 (Cyberpunk / Game UI Style)
+1. 全局樣式設定與變數 (Cyberpunk / Game UI Style)
        -------------------------------------------------- */
     :root {
       --bg-color: #0d0f18;
@@ -65,7 +65,7 @@
     }
 
     /* --------------------------------------------------
-       2. 個人資訊區 (頭像 & 名字)
+2. 個人資訊區 (頭像 & 名字)
        -------------------------------------------------- */
     .profile-section {
       text-align: center;
@@ -140,7 +140,7 @@
     }
 
     /* --------------------------------------------------
-       3. 16個關卡選單網格 (RWD 響應式排版)
+3. 16個關卡選單網格 (RWD 響應式排版)
        -------------------------------------------------- */
     .grid-container {
       width: 100%;
@@ -185,7 +185,7 @@
     }
 
     /* --------------------------------------------------
-       4. 已解鎖按鈕 (Week 1 & Week 2) & 酷炫 Hover 動畫
+4. 已解鎖按鈕 & 酷炫 Hover 動畫
        -------------------------------------------------- */
     .btn-card.unlocked {
       background: var(--card-bg);
@@ -236,7 +236,7 @@
     }
 
     /* --------------------------------------------------
-       5. 未解鎖按鈕 (灰色狀態 + 鎖頭)
+5. 未解鎖按鈕 (灰色狀態 + 鎖頭)
        -------------------------------------------------- */
     .btn-card.locked {
       background: var(--locked-bg);
@@ -281,7 +281,7 @@
     }
 
     /* --------------------------------------------------
-       6. 響應式斷點 (RWD 調整)
+6. 響應式斷點 (RWD 調整)
        -------------------------------------------------- */
     /* 平板螢幕 (每行 3 列) */
     @media (max-width: 850px) {
@@ -326,7 +326,7 @@
       </div>
       <span class="user-tag">Player 01</span>
       <h1 class="user-name">網頁開發者作品集</h1>
-      <p class="user-subtitle">🎯 闖關挑戰進度：2 / 16 關卡已解鎖</p>
+      <p class="user-subtitle">🎯 闖關挑戰進度：3 / 16 關卡已解鎖</p>
     </header>
 
     <!-- 16 個關卡按鈕網格區 -->
@@ -343,7 +343,7 @@
         <div class="btn-title">Week 2<br>今天吃甚麼？</div>
       </a>
 
-      <!-- 按鈕 3 ~ 16：未解鎖狀態 -->
+      <!-- 按鈕 3 ~ 5：未解鎖狀態 -->
       <div class="btn-card locked">
         <span class="level-num">03</span>
         <span class="lock-icon">🔒</span>
@@ -362,12 +362,13 @@
         <div class="btn-title">Week 5 - 未解鎖</div>
       </div>
 
-      <div class="btn-card locked">
+      <!-- 按鈕 6：已解鎖 -->
+      <a href="w6/index.html" class="btn-card unlocked">
         <span class="level-num">06</span>
-        <span class="lock-icon">🔒</span>
-        <div class="btn-title">Week 6 - 未解鎖</div>
-      </div>
+        <div class="btn-title">Week 6<br>拍照二選一投票器</div>
+      </a>
 
+      <!-- 按鈕 7 ~ 16：未解鎖狀態 -->
       <div class="btn-card locked">
         <span class="level-num">07</span>
         <span class="lock-icon">🔒</span>
